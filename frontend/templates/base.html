@@ -26,16 +26,18 @@
 <body>
     <header id="site-header" hx-boost="true"
             hx-target="#content" hx-select="#content" hx-swap="outerHTML">
-        <a class="brand" href="/" title="Pickup version {{ shell.version }}">Pickup</a>
-        {% include "fragments/playback_mode.html" %}
+        <div class="header-top">
+            <a class="brand" href="/" title="Pickup version {{ shell.version }}">Pickup</a>
+            {% include "fragments/playback_mode.html" %}
+            {% let refresh = shell.refresh %}
+            {% include "fragments/refresh.html" %}
+        </div>
         <nav id="category-tabs">
             {% for category in shell.categories %}
             <a href="/browse/{{ category.id }}"
                {% if shell.active_category == category.id %}class="active"{% endif %}>{{ category.name }}</a>
             {% endfor %}
         </nav>
-        {% let refresh = shell.refresh %}
-        {% include "fragments/refresh.html" %}
     </header>
 
     <main id="content" hx-boost="true" hx-history-elt
@@ -54,6 +56,7 @@
         </div>
         {% include "fragments/queue.html" %}
     </aside>
+    <div id="drawer-backdrop"></div>
 
     {% include "fragments/player_bar.html" %}
 </body>

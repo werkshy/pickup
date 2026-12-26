@@ -11,6 +11,9 @@ document.addEventListener("click", (event) => {
     if (event.target.closest("#drawer-close")) {
         document.body.classList.remove("queue-open");
     }
+    if (event.target.id === "drawer-backdrop") {
+        document.body.classList.remove("queue-open");
+    }
 });
 
 // Queue drag-and-drop reordering. Rows carry their server-side queue index
