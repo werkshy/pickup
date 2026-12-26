@@ -291,6 +291,25 @@ function syncFromBar() {
 
 // --- wiring ---
 
+function togglePlayPause() {
+    if (!browserMode()) return;
+    if (audio.paused) {
+        if (currentTrackId) {
+            audio.play();
+        } else {
+            const bar = playerBar();
+            if (bar && bar.dataset.trackId) {
+                playTrack(
+                    { id: bar.dataset.trackId, title: bar.dataset.title || "", artist: bar.dataset.artist || "" },
+                    true,
+                );
+            }
+        }
+    } else {
+        audio.pause();
+    }
+}
+
 document.addEventListener("click", (event) => {
     if (!browserMode()) return;
     const bar = playerBar();
@@ -306,12 +325,20 @@ document.addEventListener("click", (event) => {
             );
         }
     }
-    if (event.target.closest("#transport-pause")) audio.pause();
+    if (event.target.closest("#transport-pause")) togglePlayPause();
     if (event.target.closest("#transport-stop")) {
         audio.pause();
         audio.currentTime = 0;
     }
     if (event.target.closest("#transport-skip")) advance();
+});
+
+document.addEventListener("keydown", (event) => {
+    if (!browserMode()) return;
+    if (event.code === "Space" && !event.target.matches("input, textarea, [contenteditable]")) {
+        event.preventDefault();
+        togglePlayPause();
+    }
 });
 
 document.addEventListener("input", (event) => {

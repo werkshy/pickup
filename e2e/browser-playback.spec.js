@@ -377,6 +377,83 @@ test.describe("browser playback", () => {
     await expect(page.locator("#now-playing .np-title")).toHaveText(first.title);
   });
 
+  test("spacebar toggles pause/play", async ({ page }) => {
+    const folder = await findFolderWithTracks(page.request);
+    const track = folder.tracks[0];
+
+    await page.goto(`/browse/${folder.id}`);
+    await addTrackRow(page, 0);
+    await page.locator("#transport-play").click();
+    await expect(page.locator("#transport-pause")).toBeVisible();
+    await expect
+      .poll(async () =>
+        page.evaluate("document.querySelector('audio')?.currentTime ?? -1"),
+      )
+      .toBeGreaterThan(0.5);
+
+    // Spacebar pauses.
+    await page.keyboard.press("Space");
+    await expect(page.locator("#transport-play")).toBeVisible();
+    await expect(page.locator("#transport-pause")).toBeHidden();
+    expect((await audioState(page)).paused).toBe(true);
+
+    // Spacebar plays again.
+    await page.keyboard.press("Space");
+    await expect(page.locator("#transport-pause")).toBeVisible();
+    await expect
+      .poll(async () =>
+        page.evaluate("document.querySelector('audio')?.paused"),
+      )
+      .toBe(false);
+
+    // Spacebar while paused and no track loaded starts the front of the queue.
+    await page.evaluate(
+      "(() => { const audio = document.querySelector('audio'); audio.pause(); audio.removeAttribute('src'); currentTrackId = null; })()",
+    );
+    await expect(page.locator("#transport-play")).toBeVisible();
+    await page.keyboard.press("Space");
+    await expect(page.locator("#now-playing .np-title")).toHaveText(track.title);
+    await expect
+      .poll(async () =>
+        page.evaluate("document.querySelector('audio')?.currentTime ?? -1"),
+      )
+      .toBeGreaterThan(0.2);
+  });
+
+  test("the pause button toggles to play", async ({ page }) => {
+    const folder = await findFolderWithTracks(page.request);
+    const track = folder.tracks[0];
+
+    await page.goto(`/browse/${folder.id}`);
+    await addTrackRow(page, 0);
+    await page.locator("#transport-play").click();
+    await expect(page.locator("#transport-pause")).toBeVisible();
+    await expect
+      .poll(async () =>
+        page.evaluate("document.querySelector('audio')?.paused"),
+      )
+      .toBe(false);
+
+    // Clicking pause while playing should toggle back to play, not stay paused.
+    await page.locator("#transport-pause").click();
+    await expect(page.locator("#transport-pause")).toBeHidden();
+    await expect(page.locator("#transport-play")).toBeVisible();
+    await expect
+      .poll(async () =>
+        page.evaluate("document.querySelector('audio')?.paused"),
+      )
+      .toBe(true);
+
+    // Clicking pause again (now showing play) should start playing.
+    await page.locator("#transport-play").click();
+    await expect(page.locator("#transport-pause")).toBeVisible();
+    await expect
+      .poll(async () =>
+        page.evaluate("document.querySelector('audio')?.paused"),
+      )
+      .toBe(false);
+  });
+
   test("the progress bar seeks in the browser player", async ({ page }) => {
     const folder = await findFolderWithTracks(page.request);
     const track = folder.tracks[0];
