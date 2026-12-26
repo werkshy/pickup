@@ -562,3 +562,241 @@ body.queue-open #drawer {
     accent-color: var(--accent);
     cursor: pointer;
 }
+
+/* ---- mobile (< 768px) ---- */
+
+@media (max-width: 768px) {
+
+    /* Header: two-line layout so category tabs are visible */
+
+    #site-header {
+        flex-direction: column;
+        height: auto;
+        gap: 0;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .header-top {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        margin-bottom: 0.4rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .header-top::-webkit-scrollbar {
+        display: none;
+    }
+
+    .header-top .brand {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .header-top #playback-mode {
+        flex-shrink: 0;
+    }
+
+    .header-top .refresh-control {
+        flex-shrink: 0;
+    }
+
+    .refresh-control {
+        margin-left: auto;
+    }
+
+    #category-tabs {
+        width: 100%;
+        padding-bottom: 0.25rem;
+        gap: 0.2rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    #category-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    #category-tabs a {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* Content area: full width, extra bottom padding so player bar doesn't
+     * overlap the last items in the list */
+
+    #content {
+        padding: 1rem 0.75rem 6rem;
+    }
+
+    /* Queue drawer becomes a bottom sheet that slides up from the bottom */
+
+    #drawer {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 70vh;
+        max-height: 28rem;
+        border-left: none;
+        border-top: 1px solid var(--border);
+        box-shadow: -0.25rem -0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+        transform: translateY(100%);
+        transition: transform 0.2s ease-out;
+    }
+
+    body.queue-open #drawer {
+        transform: none;
+    }
+
+    .drawer-head {
+        padding: 0.75rem 1rem;
+    }
+
+    .drawer-title {
+        font-size: 1rem;
+    }
+
+    .drawer-head-actions button {
+        font-size: 0.85rem;
+        padding: 0.3rem 0.5rem;
+    }
+
+    #queue-list li {
+        padding: 0.5rem 1rem;
+        min-height: 3.5rem;
+    }
+
+    #queue-list li:hover {
+        background: transparent;
+    }
+
+    #queue-list li:active {
+        background: var(--panel-raised);
+    }
+
+    /* Always show remove button on mobile (no hover) */
+
+    .queue-remove {
+        visibility: visible;
+    }
+
+    /* Player bar: shorter, wraps into two rows if needed */
+
+    #player-bar {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        height: auto;
+        min-height: 3.5rem;
+        max-height: 5rem;
+        padding: 0.3rem 0.5rem;
+        gap: 0.25rem 0.5rem;
+    }
+
+    #now-playing {
+        grid-row: 1;
+        grid-column: 1;
+        min-width: 0;
+    }
+
+    #bar-actions {
+        grid-row: 1;
+        grid-column: 2;
+        gap: 0.5rem;
+    }
+
+    .volume-slider {
+        width: 4rem;
+    }
+
+    #drawer-toggle {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    #seek-bar {
+        grid-row: 2;
+        grid-column: 1 / 3;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #progress {
+        min-width: auto;
+        font-size: 0.75rem;
+    }
+
+    #transport {
+        grid-row: 1;
+        gap: 0.4rem;
+    }
+
+    .transport-button {
+        font-size: 0.9rem;
+        padding: 0.2rem 0.5rem;
+    }
+
+    /* Touch-friendly: ensure all interactive elements have adequate tap targets */
+
+    .icon-button {
+        min-width: 2rem;
+        min-height: 2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .folder-list li,
+    .track-list li {
+        min-height: 2.8rem;
+        padding: 0.55rem 0.5rem;
+    }
+
+    .folder-list li:hover .row-actions,
+    .track-list li:hover .row-actions,
+    .folder-list li:active .row-actions,
+    .track-list li:active .row-actions {
+        visibility: visible;
+    }
+
+    /* Show row actions on touch devices by default (active state) */
+
+    .row-actions {
+        visibility: visible;
+    }
+
+    /* Multi-column folder list: 2 columns on mobile */
+
+    .folder-list.multicolumn {
+        columns: 2 8rem;
+    }
+
+    /* Error page: smaller margins */
+
+    .error-page {
+        margin: 2rem auto 0;
+    }
+
+    /* Backdrop overlay for bottom sheet */
+
+    #drawer-backdrop {
+        display: none;
+    }
+
+    body.queue-open #drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 5;
+    }
+}
