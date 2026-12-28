@@ -53,22 +53,24 @@ pub struct ServeOptions {
 }
 
 /**
- * Create the app state we need to pass into the app.
+ * Create the app state we need to pass into the app. Returns an error when
+ * the collection can't be built (e.g. an unwritable cache dir), so callers
+ * can die with a clear message rather than panicking.
  */
-pub fn build_app_state(options: &ServeOptions) -> AppState {
+pub fn build_app_state(options: &ServeOptions) -> std::io::Result<AppState> {
     let queue = Arc::new(RwLock::new(queue::PlaybackQueue::new()));
     let player = spawn_player(
         queue.clone(),
         PathBuf::from(&options.collection_options.dir),
     );
-    let collection = collection::init(options.collection_options.clone()).unwrap();
-    AppState::new(
+    let collection = collection::init(options.collection_options.clone())?;
+    Ok(AppState::new(
         player,
         collection,
         queue,
         session::SessionStore::new(),
         options.collection_options.clone(),
-    )
+    ))
 }
 
 /**
@@ -202,7 +204,7 @@ fn path_error_message(error: &PathError) -> String {
 
 pub async fn serve(options: ServeOptions) -> std::io::Result<()> {
     let address = format!("0.0.0.0:{}", options.port);
-    let app_state = build_app_state(&options);
+    let app_state = build_app_state(&options)?;
     app_state.refresh.spawn_nightly();
     let app_state = Data::new(app_state);
     log::info!("Starting on http://{}", address);

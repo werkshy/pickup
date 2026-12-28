@@ -60,6 +60,11 @@ pub fn init(options: CollectionOptions) -> std::io::Result<Vec<PathBuf>> {
 
 // Assumes that the music dir exists
 pub fn refresh(options: CollectionOptions) -> std::io::Result<Vec<PathBuf>> {
+    // Check the cache dir up front: a refresh can take a long walk, and
+    // failing to write the snapshot at the end of it turns a server start
+    // into a crash loop (walk, fail, die, restart, walk, fail...).
+    ensure_cache_dir_writable()?;
+
     log::info!("Refreshing music dir at {}", options.dir);
 
     let ignores: Vec<String> = options
@@ -108,6 +113,41 @@ fn cache_root() -> PathBuf {
  */
 fn get_cache_path(music_dir: &str) -> PathBuf {
     cache_path_in(&cache_root(), music_dir, CACHE_VERSION)
+}
+
+/**
+ * Check the cache dir can actually be written to, by creating it and writing
+ * then removing a probe file. There is no reliable stat-based check for a
+ * read-only mount or wrong ownership, and this runs with the same process
+ * identity the real snapshot write will use.
+ */
+fn ensure_cache_dir_writable() -> std::io::Result<()> {
+    ensure_cache_dir_writable_in(&cache_root())
+}
+
+fn ensure_cache_dir_writable_in(root: &Path) -> std::io::Result<()> {
+    if let Err(error) = fs::create_dir_all(root) {
+        return Err(std::io::Error::new(
+            error.kind(),
+            format!("Cannot create the cache dir {:?}: {error}", root),
+        ));
+    }
+
+    let probe = root.join(format!(".probe.{}", std::process::id()));
+    if let Err(error) = fs::write(&probe, b"") {
+        return Err(std::io::Error::new(
+            error.kind(),
+            format!(
+                "Cannot write to the cache dir {:?}: {error}; fix its permissions or point CACHE_DIR at a writable directory",
+                root
+            ),
+        ));
+    }
+    // Removing the probe matters less than writing it: if even the remove
+    // fails the next refresh just overwrites the same-named probe file.
+    let _ = fs::remove_file(&probe);
+
+    Ok(())
 }
 
 /**
@@ -258,8 +298,8 @@ mod tests {
     use std::{ffi::OsString, os::unix::ffi::OsStringExt};
 
     use super::{
-        cache_path_in, get_root, is_music_file, load, walk_dirs, write_snapshot,
-        DEFAULT_CACHE_ROOT_PATH,
+        cache_path_in, ensure_cache_dir_writable_in, get_root, is_music_file, load, walk_dirs,
+        write_snapshot, DEFAULT_CACHE_ROOT_PATH,
     };
 
     #[test]
@@ -333,6 +373,53 @@ mod tests {
             Some(String::from("Artist")),
             get_root(Path::new("Artist/Album/01.mp3"))
         );
+    }
+
+    /**
+     * A cache dir we can't write to (a read-only bind mount, or one owned by
+     * another user) is reported before a refresh starts, so the process can
+     * die fast with a clear message instead of walking the music dir first.
+     */
+    #[cfg(unix)]
+    #[test]
+    fn test_ensure_cache_dir_writable_in_rejects_a_read_only_dir() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = temp_path("read-only");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+        // Root bypasses permission checks, so the probe would succeed; skip
+        // rather than fail on a filesystem that doesn't honor the mode.
+        let skipped = std::fs::write(dir.join(".write-check"), b"").is_ok();
+        if skipped {
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let _ = std::fs::remove_dir_all(&dir);
+            eprintln!("skipping: permissions are not enforced (running as root?)");
+            return;
+        }
+
+        let result = ensure_cache_dir_writable_in(&dir);
+
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert!(result.is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_ensure_cache_dir_writable_in_creates_a_missing_dir() {
+        let dir = temp_path("missing-root");
+        let _ = std::fs::remove_dir_all(&dir);
+
+        assert!(ensure_cache_dir_writable_in(&dir).is_ok());
+        // The probe file must not outlive the check.
+        let entries: Vec<_> = std::fs::read_dir(&dir).unwrap().collect();
+        assert!(entries.is_empty());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

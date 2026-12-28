@@ -33,5 +33,5 @@ pub fn build_test_app_state() -> Data<AppState> {
         port: 3001,
     };
 
-    Data::new(build_app_state(&options))
+    Data::new(build_app_state(&options).unwrap())
 }
