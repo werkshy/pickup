@@ -14,7 +14,55 @@ document.addEventListener("click", (event) => {
     if (event.target.id === "drawer-backdrop") {
         document.body.classList.remove("queue-open");
     }
+
+    const volumeToggle = event.target.closest("#volume-toggle");
+    if (volumeToggle) {
+        const control = volumeToggle.closest(".volume-control");
+        const open = control.classList.toggle("open");
+        volumeToggle.setAttribute("aria-expanded", String(open));
+    } else if (!event.target.closest(".volume-control")) {
+        for (const control of document.querySelectorAll(".volume-control.open")) {
+            control.classList.remove("open");
+            const button = control.querySelector("#volume-toggle");
+            if (button) button.setAttribute("aria-expanded", "false");
+        }
+    }
 });
+
+document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const control of document.querySelectorAll(".volume-control.open")) {
+        control.classList.remove("open");
+        const button = control.querySelector("#volume-toggle");
+        if (button) {
+            button.setAttribute("aria-expanded", "false");
+            button.focus();
+        }
+    }
+});
+
+// Fade the right edge of the category tabs while they overflow and there is
+// more content to scroll to. Also run after resize and once fonts/layout have
+// settled.
+function updateCategoryTabsFade() {
+    const tabs = document.getElementById("category-tabs");
+    if (!tabs) return;
+    const overflowing = tabs.scrollWidth > tabs.clientWidth + 1;
+    const atEnd = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 1;
+    tabs.classList.toggle("overflowing", overflowing);
+    tabs.classList.toggle("at-end", atEnd);
+}
+
+function initCategoryTabsFade() {
+    const tabs = document.getElementById("category-tabs");
+    if (!tabs) return;
+    updateCategoryTabsFade();
+    tabs.addEventListener("scroll", updateCategoryTabsFade, { passive: true });
+    window.addEventListener("resize", updateCategoryTabsFade);
+}
+
+window.addEventListener("load", updateCategoryTabsFade);
+document.addEventListener("DOMContentLoaded", initCategoryTabsFade);
 
 // Queue drag-and-drop reordering. Rows carry their server-side queue index
 // in data-index; a drop posts to the same /web/queue/move action as the other

@@ -48,10 +48,16 @@
         {% endif %}
     </div>
     <div id="bar-actions">
-        <input id="volume" class="volume-slider" type="range" min="0" max="100"
-               name="volume" value="{{ shell.player_bar.volume }}" title="Volume"
-               {% if !shell.is_browser() %}hx-post="/web/volume" hx-trigger="change" hx-include="this"
-               hx-swap="none"{% endif %}>
-        <button id="drawer-toggle" class="icon-button" title="Show the queue">&#9776;&nbsp;Queue</button>
+        <div class="volume-control">
+            <button id="volume-toggle" class="icon-button" type="button"
+                    title="Volume" aria-label="Volume" aria-expanded="false">
+                {% include "icons/volume.svg" %}
+            </button>
+            <input id="volume" class="volume-slider" type="range" min="0" max="100"
+                   name="volume" value="{{ shell.player_bar.volume }}" title="Volume"
+                   {% if !shell.is_browser() %}hx-post="/web/volume" hx-trigger="change" hx-include="this"
+                   hx-swap="none"{% endif %}>
+        </div>
+        <button id="drawer-toggle" class="icon-button" title="Show the queue">&#9776;<span class="queue-label">&nbsp;Queue</span></button>
     </div>
 </footer>
