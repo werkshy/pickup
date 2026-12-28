@@ -102,6 +102,21 @@ async fn static_asset(filename: web::Path<String>) -> HttpResponse {
     }
 }
 
+/// Serve the service worker from the site root so its default scope is `/`
+/// and it can control page navigations, not just `/static/`.
+#[get("/sw.js")]
+async fn service_worker() -> HttpResponse {
+    match StaticAssets::get("sw.js") {
+        Some(asset) => {
+            let mime = mime_guess::from_path("sw.js").first_or_octet_stream();
+            HttpResponse::Ok()
+                .content_type(mime.as_ref())
+                .body(asset.data.into_owned())
+        }
+        None => HttpResponse::NotFound().finish(),
+    }
+}
+
 /**
  * Register the web UI services. The JSON API's `UtoipaApp::service` only
  * accepts OpenAPI-documented handlers, so the plain (undocumented) web UI
@@ -132,6 +147,7 @@ where
             .service(actions::progress)
             .service(refresh::trigger)
             .service(refresh::fragment)
+            .service(service_worker)
             .service(static_asset)
     })
 }
