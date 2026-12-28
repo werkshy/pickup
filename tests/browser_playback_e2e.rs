@@ -7,7 +7,7 @@
 use std::path::Path;
 
 use actix_web::{
-    cookie::Cookie,
+    cookie_0_18::Cookie,
     http::StatusCode,
     test::{self, call_service},
     web::Data,
@@ -42,12 +42,13 @@ async fn new_session(state: &Data<AppState>) -> Cookie<'static> {
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::get().uri("/hello").to_request();
     let response = call_service(&app, req).await;
-    response
+    let cookie = response
         .response()
-        .cookies()
+        .cookies_0_18()
         .find(|cookie| cookie.name() == SESSION_COOKIE)
         .expect("first response sets a session cookie")
-        .into_owned()
+        .into_owned();
+    cookie
 }
 
 fn mode_cookie(mode: &str) -> Cookie<'static> {
@@ -82,7 +83,7 @@ async fn get_html(
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::get()
         .uri(uri)
-        .cookie(session.clone())
+        .cookie_0_18(session.clone())
         .to_request();
     let response = call_service(&app, req).await;
     let status = response.status();
@@ -94,13 +95,13 @@ async fn post_html(state: &Data<AppState>, session: &Cookie<'static>, uri: &str)
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::post()
         .uri(uri)
-        .cookie(session.clone())
+        .cookie_0_18(session.clone())
         .to_request();
     let response = call_service(&app, req).await;
     let status = response.status();
     let set_cookies: Vec<Cookie<'static>> = response
         .response()
-        .cookies()
+        .cookies_0_18()
         .map(|cookie| cookie.into_owned())
         .collect();
     let body = test::read_body(response).await;
@@ -115,7 +116,7 @@ async fn get_json(state: &Data<AppState>, session: &Cookie<'static>, uri: &str) 
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::get()
         .uri(uri)
-        .cookie(session.clone())
+        .cookie_0_18(session.clone())
         .to_request();
     test::call_and_read_body_json(&app, req).await
 }
@@ -390,7 +391,7 @@ async fn test_modes_do_not_sync() {
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::post()
         .uri("/web/queue/clear")
-        .cookie(mode_cookie("jukebox"))
+        .cookie_0_18(mode_cookie("jukebox"))
         .to_request();
     let response = call_service(&app, req).await;
     assert_eq!(response.status(), StatusCode::OK);
@@ -413,7 +414,7 @@ async fn test_switching_to_browser_mode_stops_the_server_player() {
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::post()
         .uri(&format!("/web/play/{}", track_id(TRACK_1)))
-        .cookie(mode_cookie("jukebox"))
+        .cookie_0_18(mode_cookie("jukebox"))
         .to_request();
     let response = call_service(&app, req).await;
     assert_eq!(response.status(), StatusCode::OK);
@@ -430,7 +431,7 @@ async fn test_switching_to_browser_mode_stops_the_server_player() {
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::post()
         .uri("/web/mode/browser")
-        .cookie(mode_cookie("jukebox"))
+        .cookie_0_18(mode_cookie("jukebox"))
         .to_request();
     let response = call_service(&app, req).await;
     assert_eq!(response.status(), StatusCode::OK);

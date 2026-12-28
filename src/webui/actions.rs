@@ -270,7 +270,7 @@ async fn set_mode(
     }
     let shell = Shell::for_action_in_mode(data, req, mode, false).await;
     let mut response = render(&ActionTemplate { shell })?;
-    let _ = response.add_cookie(&mode_cookie(mode));
+    let _ = response.add_cookie_0_18(&mode_cookie(mode));
     Ok(response)
 }
 
