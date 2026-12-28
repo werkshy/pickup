@@ -4,12 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ shell.title }}</title>
+    <link rel="manifest" href="/static/manifest.json">
     <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/static/favicon.ico" sizes="48x48 32x32 16x16">
+    <link rel="apple-touch-icon" href="/static/icon-512.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Pickup">
     <link rel="stylesheet" href="/static/app.css">
     <script src="/static/htmx.min.js"></script>
     <script src="/static/app.js" defer></script>
     <script src="/static/player.js" defer></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js");
+        }
+    </script>
 </head>
 {# Navigation swaps only #content: hx-select carves it out of the full-page
    response, hx-swap=outerHTML replaces it with the response's own copy (so

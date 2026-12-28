@@ -386,6 +386,11 @@ async fn test_static_assets_are_served() {
 
     let (status, _) = get_html("/static/favicon.ico").await;
     assert_eq!(status, StatusCode::OK);
+
+    // The service worker is served from the root so its scope is `/`.
+    let (status, body) = get_html("/sw.js").await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(body.contains("fetch"), "sw.js should be served from /sw.js");
 }
 
 #[actix_web::test]

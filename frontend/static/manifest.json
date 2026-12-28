@@ -1,0 +1,14 @@
+{
+    "name": "Pickup",
+    "short_name": "Pickup",
+    "start_url": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#131313",
+    "theme_color": "#131313",
+    "icons": [
+        { "src": "/static/icon-192.png", "type": "image/png", "sizes": "192x192" },
+        { "src": "/static/icon-512.png", "type": "image/png", "sizes": "512x512" },
+        { "src": "/static/favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+    ]
+}
