@@ -147,6 +147,9 @@ a:hover {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    /* Keep the refresh control after the category tabs on desktop even
+     * though it is wrapped in .header-top in the markup. */
+    order: 1;
     margin-left: auto;
     flex: none;
 }
