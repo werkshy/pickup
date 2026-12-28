@@ -9,7 +9,7 @@ use std::{
 
 use actix_web::{
     body::MessageBody,
-    cookie::{time::Duration as CookieDuration, Cookie, SameSite},
+    cookie_0_18::{time::Duration as CookieDuration, Cookie, SameSite},
     dev::{Service, ServiceRequest, ServiceResponse, Transform},
     web::Data,
     Error, HttpMessage, HttpRequest,
@@ -177,12 +177,12 @@ impl Default for SessionStore {
  * cannot read it, and SameSite=Lax so it travels with htmx requests.
  */
 fn session_cookie(id: &str) -> Cookie<'static> {
-    Cookie::build(SESSION_COOKIE, id.to_string())
+    Cookie::build((SESSION_COOKIE, id.to_string()))
         .path("/")
         .max_age(CookieDuration::days(SESSION_TTL_DAYS))
         .http_only(true)
         .same_site(SameSite::Lax)
-        .finish()
+        .build()
 }
 
 /// Session ids are 32 hex characters (128 random bits).
@@ -241,7 +241,9 @@ where
             .app_data::<Data<AppState>>()
             .cloned()
             .map(|state| {
-                let cookie = req.cookie(SESSION_COOKIE).map(|c| c.value().to_string());
+                let cookie = req
+                    .cookie_0_18(SESSION_COOKIE)
+                    .map(|c| c.value().to_string());
                 let (id, is_new) = state.sessions.resolve(cookie.as_deref());
                 req.extensions_mut().insert(SessionId(id));
                 is_new
@@ -261,7 +263,9 @@ where
                     .expect("session middleware inserted the id")
                     .0
                     .clone();
-                let _ = response.response_mut().add_cookie(&session_cookie(&id));
+                let _ = response
+                    .response_mut()
+                    .add_cookie_0_18(&session_cookie(&id));
             }
             Ok(response)
         })

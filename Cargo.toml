@@ -7,7 +7,18 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-actix-web = "^4"
+# List the default actix-web features, except we use cookie-0_18 since 0.16 has a known vuln.
+actix-web = { version = "^4", default-features = false, features = [
+    "macros",
+    "compress-brotli",
+    "compress-gzip",
+    "compress-zstd",
+    "cookies-0_18",
+    "http2",
+    "unicode",
+    "compat",
+    "ws",
+] }
 actix-files = "^0.7"
 clap = { version = "^4", features = ["derive", "env"] }
 env_logger = "^0"

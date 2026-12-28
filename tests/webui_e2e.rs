@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use actix_web::{
-    cookie::Cookie,
+    cookie_0_18::Cookie,
     http::{header::CONTENT_TYPE, StatusCode},
     test,
 };
@@ -39,7 +39,7 @@ async fn get_html(uri: &str) -> (StatusCode, String) {
     let app = test::init_service(build_app((*APP_STATE).clone())).await;
     let req = test::TestRequest::get()
         .uri(uri)
-        .cookie(jukebox_cookie())
+        .cookie_0_18(jukebox_cookie())
         .to_request();
     let resp = test::call_service(&app, req).await;
     let content_type = resp
@@ -60,7 +60,7 @@ async fn post_html(uri: &str) -> (StatusCode, String) {
     let app = test::init_service(build_app((*APP_STATE).clone())).await;
     let req = test::TestRequest::post()
         .uri(uri)
-        .cookie(jukebox_cookie())
+        .cookie_0_18(jukebox_cookie())
         .to_request();
     let resp = test::call_service(&app, req).await;
     let status = resp.status();
@@ -440,7 +440,7 @@ async fn post_form(uri: &str, body: &str) -> (StatusCode, String) {
     let app = test::init_service(build_app((*APP_STATE).clone())).await;
     let req = test::TestRequest::post()
         .uri(uri)
-        .cookie(jukebox_cookie())
+        .cookie_0_18(jukebox_cookie())
         .insert_header((CONTENT_TYPE, "application/x-www-form-urlencoded"))
         .set_payload(body.to_string())
         .to_request();

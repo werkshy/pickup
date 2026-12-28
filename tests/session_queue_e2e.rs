@@ -1,5 +1,5 @@
 use actix_web::{
-    cookie::Cookie,
+    cookie_0_18::Cookie,
     http::StatusCode,
     test::{self, call_service, read_body_json},
     web::Data,
@@ -25,12 +25,13 @@ async fn new_session_cookie(state: &Data<AppState>) -> Cookie<'static> {
     let app = test::init_service(build_app(state.clone())).await;
     let req = test::TestRequest::get().uri("/hello").to_request();
     let response = call_service(&app, req).await;
-    response
+    let cookie = response
         .response()
-        .cookies()
+        .cookies_0_18()
         .find(|cookie| cookie.name() == SESSION_COOKIE)
         .expect("first response sets a session cookie")
-        .into_owned()
+        .into_owned();
+    cookie
 }
 
 async fn call_json(
@@ -44,7 +45,7 @@ async fn call_json(
     let mut req = test::TestRequest::default()
         .method(method.parse().unwrap())
         .uri(uri)
-        .cookie(cookie.clone());
+        .cookie_0_18(cookie.clone());
     if let Some(body) = body {
         req = req.set_json(body);
     }

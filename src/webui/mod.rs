@@ -15,8 +15,8 @@ pub mod views;
 use actix_web::dev::{ServiceFactory, ServiceRequest};
 use actix_web::http::StatusCode;
 use actix_web::{
-    cookie::time::Duration as CookieDuration, cookie::Cookie, get, web, Error, HttpRequest,
-    HttpResponse, ResponseError,
+    cookie_0_18::{time::Duration as CookieDuration, Cookie, SameSite},
+    get, web, Error, HttpRequest, HttpResponse, ResponseError,
 };
 use askama::Template;
 use rust_embed::RustEmbed;
@@ -59,7 +59,7 @@ impl PlaybackMode {
 
 /// Read the request's playback mode, defaulting to browser mode.
 pub fn playback_mode(req: &HttpRequest) -> PlaybackMode {
-    match req.cookie(MODE_COOKIE) {
+    match req.cookie_0_18(MODE_COOKIE) {
         Some(cookie) if cookie.value() == JUKEBOX_MODE => PlaybackMode::Jukebox,
         _ => PlaybackMode::Browser,
     }
@@ -67,11 +67,11 @@ pub fn playback_mode(req: &HttpRequest) -> PlaybackMode {
 
 /// The cookie that persists the playback mode choice per browser.
 pub fn mode_cookie(mode: PlaybackMode) -> Cookie<'static> {
-    Cookie::build(MODE_COOKIE, mode.cookie_value())
+    Cookie::build((MODE_COOKIE, mode.cookie_value()))
         .path("/")
         .max_age(CookieDuration::days(MODE_TTL_DAYS))
-        .same_site(actix_web::cookie::SameSite::Lax)
-        .finish()
+        .same_site(SameSite::Lax)
+        .build()
 }
 
 /// Static assets (htmx, CSS, JS, favicons). In debug builds `rust-embed`

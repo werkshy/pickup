@@ -1,5 +1,5 @@
 use actix_web::{
-    cookie::Cookie,
+    cookie_0_18::Cookie,
     test::{self, call_service},
     web::Data,
 };
@@ -25,7 +25,7 @@ async fn get_hello(
     let app = test::init_service(build_app(state.clone())).await;
     let mut req = test::TestRequest::get().uri("/hello");
     if let Some(cookie) = cookie {
-        req = req.cookie(cookie);
+        req = req.cookie_0_18(cookie);
     }
     let response = call_service(&app, req.to_request()).await;
     let status = response.status();
@@ -38,7 +38,7 @@ fn session_cookie_of<B: actix_web::body::MessageBody>(
 ) -> Option<Cookie<'static>> {
     response
         .response()
-        .cookies()
+        .cookies_0_18()
         .find(|cookie| cookie.name() == SESSION_COOKIE)
         .map(|cookie| cookie.into_owned())
 }
@@ -66,12 +66,12 @@ async fn test_first_request_sets_a_session_cookie() {
     assert!(cookie.http_only().unwrap());
     assert_eq!(
         cookie.same_site().unwrap(),
-        actix_web::cookie::SameSite::Lax
+        actix_web::cookie_0_18::SameSite::Lax
     );
     // 30 days, give or take the rounding to whole days in the cookie header.
     assert_eq!(
         cookie.max_age().unwrap(),
-        actix_web::cookie::time::Duration::days(30)
+        actix_web::cookie_0_18::time::Duration::days(30)
     );
 
     assert_eq!(state.sessions.len(), 1);
